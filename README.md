@@ -1,6 +1,6 @@
 # Citadel
 
-Gabriel Castiglia · December 5, 2026 · version 1.4.1 · GPL-2.0 license
+Gabriel Castiglia · December 5, 2026 · version 1.4.2 · GPL-2.0 license
 
 English · [Español](README.es.md) · [日本語](README.ja.md)
 
@@ -64,7 +64,7 @@ package; the installed app opens normally. The `SHA256SUMS.txt` file of each rel
 the download first:
 
 ```
-shasum -a 256 Citadel-1.4.1.pkg
+shasum -a 256 Citadel-1.4.2.pkg
 ```
 
 ### From source
@@ -130,7 +130,7 @@ reasoning folded in `<details>`. With *Open after exporting* on, the file opens 
 
 Citadel → Check for Updates asks GitHub for the latest release, and so does a check once a day. When
 there is a newer one, one question: Update now, What's new or Later. Update now downloads the package,
-checks it against the release's `SHA256SUMS.txt` (a file that does not match is deleted and never
+checks it against the release's `SHA256SUMS.txt` and the author's signature (the package's own `.pkg.sig`, or `release.sig` in an older release) (a file that does not match is deleted and never
 opened), checks that the app inside has the same identifier, the announced version and the same
 signature, waits for or stops an answer in progress as you choose, and quits; the new app takes the place
 of the old one and opens with the text being typed and the open conversation. A copy that is not

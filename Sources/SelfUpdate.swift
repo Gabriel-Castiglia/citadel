@@ -7,7 +7,9 @@
 // SelfUpdate.shared when it starts. It follows the Windows versions of the same apps:
 //   Help → Check for updates, and once a day by itself, asks GitHub for the latest release. When it is newer, one
 //   question: Update now, What's new or Later. Then everything happens alone: <App>-<version>.pkg is downloaded and
-//   checked against the release's SHA256SUMS.txt (a file that does not match is deleted and never opened); the app
+//   checked against the release's SHA256SUMS.txt (a file that does not match is deleted and never opened) and
+//   against the author's signature: the package's own <App>-<version>.pkg.sig over its bytes, or, in a release made
+//   before it existed, release.sig over SHA256SUMS.txt (as the Windows versions since Vigía 3.6.1); the app
 //   inside the package must carry this app's identifier, the version of the release and a signature that meets this
 //   app's own designated requirement. The new app is put beside /Applications/<App>.app, the app quits as when it is
 //   quit by hand (it saves or asks first), the two are swapped while it quits, and the new one opens.
@@ -38,6 +40,8 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
 
     struct Release: Equatable {
         var tag = "", page: URL?, pkg: URL?, pkgName: String?, sums: URL?
+        var pkgSig: URL?                      // <App>-<version>.pkg.sig: the author's signature of the package itself
+        var listSig: URL?                     // release.sig: the author's signature of SHA256SUMS.txt
     }
 
     private var busy = false
@@ -113,11 +117,32 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
                   u.hasPrefix("https://"), let url = URL(string: u) else { continue }
             if name.lowercased().hasPrefix(app.lowercased() + "-"), name.lowercased().hasSuffix(".pkg"), safeName(name) {
                 r.pkg = url; r.pkgName = name
+            } else if name.lowercased().hasPrefix(app.lowercased() + "-"), name.lowercased().hasSuffix(".pkg.sig"), safeName(name) {
+                r.pkgSig = url
             } else if name.caseInsensitiveCompare("SHA256SUMS.txt") == .orderedSame {
                 r.sums = url
+            } else if name.caseInsensitiveCompare("release.sig") == .orderedSame {
+                r.listSig = url
             }
         }
         return r
+    }
+
+    /// The author's two public keys (ECDSA P-256, base64 of X||Y): his Windows PC's and this Mac's keychain's
+    /// (~/Proyectos/_compartido/ReleaseSignature.cs has the same two).
+    nonisolated static let releaseKeys = [
+        "A6RpVoY34Wts4tIWkpmbD8BsdZrjb8GXnlS79HO90GfcAPr+dCWy96twq4qxdU8uWPDcJmgyp1UJIc2hLUbEiw==",
+        "NE/n9pyImBDUa2NzbD1Yj1H8sVFtEyS4ohI5rWthYucqnl/jJLAin9GpIB6+HC0LCNDGPLx4CF8Crp77+6123g==",
+    ]
+
+    /// Whether "signature" (base64 of r||s, 64 bytes, over SHA-256) is one of the author's keys signing exactly "data".
+    nonisolated static func signatureValid(_ data: Data, _ signature: String) -> Bool {
+        guard let raw = Data(base64Encoded: signature.trimmingCharacters(in: .whitespacesAndNewlines)), raw.count == 64,
+              let sig = try? P256.Signing.ECDSASignature(rawRepresentation: raw) else { return false }
+        return releaseKeys.contains { k in
+            guard let d = Data(base64Encoded: k), let key = try? P256.Signing.PublicKey(rawRepresentation: d) else { return false }
+            return key.isValidSignature(sig, for: data)
+        }
     }
 
     nonisolated static func sha256(of file: URL) throws -> String {
@@ -138,9 +163,13 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
         let json = #"{"tag_name": "v9.9.9", "html_url": "https://github.com/o/r/releases/tag/v9.9.9", "assets": ["#
             + #"{"name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/SHA256SUMS.txt"},"#
             + #"{"name": "App-9.9.9.pkg", "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/App-9.9.9.pkg"},"#
+            + #"{"name": "App-9.9.9.pkg.sig", "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/App-9.9.9.pkg.sig"},"#
+            + #"{"name": "release.sig", "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/release.sig"},"#
             + #"{"name": "App-..%2f.pkg", "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/x.pkg"},"#
             + #"{"name": "App-manual-en.pdf", "browser_download_url": "http://github.com/x.pdf"}]}"#
         let r = parse(Data(json.utf8), app: "App")
+        let known = Data("SelfUpdate known answer".utf8)
+        let knownSig = "vHr4nb7VCGu5i25X256U88lOC5LWbpVeNrf98y6F3NKLyFEZKmNg6bKN0V8+aEMHWIa0SAekjnpoQJ0edGGFoQ=="
         return [
             ("update: v2.1.0 is newer than 2.0.2", isNewer("v2.1.0", than: "2.0.2")),
             ("update: 2.0.10 is newer than 2.0.9 (numbers, not text)", isNewer("2.0.10", than: "2.0.9")),
@@ -158,6 +187,11 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
             ("update: the package (an unsafe name is ignored)", r?.pkgName == "App-9.9.9.pkg" && r?.pkg?.lastPathComponent == "App-9.9.9.pkg"),
             ("update: SHA256SUMS.txt", r?.sums?.lastPathComponent == "SHA256SUMS.txt"),
             ("update: no tag, no release", parse(Data(#"{"message":"Not Found"}"#.utf8), app: "App") == nil),
+            ("update: the package's signature and release.sig", r?.pkgSig?.lastPathComponent == "App-9.9.9.pkg.sig" && r?.listSig?.lastPathComponent == "release.sig"),
+            // made with this Mac's key: ~/Claude/herramientas/firma-release/firma sign
+            ("update: a signature by the author's key is valid", signatureValid(known, knownSig)),
+            ("update: other bytes, or a damaged signature, are not", !signatureValid(known + Data("!".utf8), knownSig)
+                && !signatureValid(known, String(knownSig.dropFirst(4))) && !signatureValid(known, "")),
         ]
     }
 
@@ -199,6 +233,10 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
         "BadHash": ["the downloaded package does not match its checksum: it was deleted without opening it.",
                     "el paquete descargado no coincide con su suma de comprobación: se borró sin abrirlo.",
                     "ダウンロードしたパッケージがチェックサムと一致しないため、開かずに削除しました。"],
+        "NoSignature": ["the release carries no signature of the author.", "la versión no trae una firma del autor.", "このリリースには作者の署名がありません。"],
+        "BadSignature": ["the release's signature is not valid: nothing was installed.",
+                         "la firma de la versión no es válida: no se instaló nada.",
+                         "リリースの署名が有効ではないため、何もインストールしていません。"],
         "BadApp": ["the app in the package is not this app, or not the announced version, or not signed like this one.",
                    "la app del paquete no es esta, o no es la versión anunciada, o no está firmada como esta.",
                    "パッケージ内のアプリがこのアプリではないか、告知されたバージョンではないか、同じ署名ではありません。"],
@@ -311,6 +349,16 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
 
     // MARK: installing
 
+    /// A small file of the release (a signature), with this app as the agent; any answer but 200 throws.
+    @MainActor
+    private func fetch(_ url: URL) async throws -> Data {
+        var req = URLRequest(url: url, timeoutInterval: 30)
+        req.setValue("\(appName)/\(version)", forHTTPHeaderField: "User-Agent")
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        if let code = (resp as? HTTPURLResponse)?.statusCode, code != 200 { throw Problem(T("Http", code)) }
+        return data
+    }
+
     @MainActor
     private func install(_ rel: Release, bare: String) async throws {
         guard let pkgURL = rel.pkg, let sumsURL = rel.sums, let pkgName = rel.pkgName else { return }
@@ -324,6 +372,16 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
         let (sumsData, sumsResp) = try await URLSession.shared.data(for: req)
         if let code = (sumsResp as? HTTPURLResponse)?.statusCode, code != 200 { throw Problem(T("Http", code)) }
         guard let expected = SelfUpdate.hash(for: pkgName, in: String(decoding: sumsData, as: UTF8.self)) else { throw Problem(T("NoHash")) }
+        // The author's signature comes first: without it nothing is downloaded. The package's own, checked once it is
+        // here; or, in a release made before it existed, release.sig over the list just read.
+        var pkgSignature: String?
+        if let u = rel.pkgSig {
+            pkgSignature = String(decoding: try await fetch(u), as: UTF8.self)
+        } else if let u = rel.listSig {
+            guard SelfUpdate.signatureValid(sumsData, String(decoding: try await fetch(u), as: UTF8.self)) else { throw Problem(T("BadSignature")) }
+        } else {
+            throw Problem(T("NoSignature"))
+        }
 
         let pkg = workDir.appendingPathComponent(pkgName)
         try await Downloader(url: pkgURL, agent: "\(appName)/\(version)") { [weak self] pct, done in
@@ -339,6 +397,13 @@ final class SelfUpdate: NSObject, @unchecked Sendable {
         guard actual == expected else {
             try? fm.removeItem(at: pkg)
             throw Problem(T("BadHash"))
+        }
+        if let pkgSignature {
+            let bytes = try await Task.detached { try Data(contentsOf: pkg, options: .mappedIfSafe) }.value
+            guard SelfUpdate.signatureValid(bytes, pkgSignature) else {
+                try? fm.removeItem(at: pkg)
+                throw Problem(T("BadSignature"))
+            }
         }
 
         // The user cannot replace the installed app (installed by an administrator): Installer, with the checked package.

@@ -1,6 +1,6 @@
 # Citadel
 
-Gabriel Castiglia · 5 de diciembre de 2026 · versión 1.4.1 · licencia GPL-2.0
+Gabriel Castiglia · 5 de diciembre de 2026 · versión 1.4.2 · licencia GPL-2.0
 
 [English](README.md) · Español · [日本語](README.ja.md)
 
@@ -65,7 +65,7 @@ cada paquete descargado; la app instalada abre sin avisos. El archivo `SHA256SUM
 permite comprobar antes la descarga:
 
 ```
-shasum -a 256 Citadel-1.4.1.pkg
+shasum -a 256 Citadel-1.4.2.pkg
 ```
 
 ### Desde el código
@@ -134,7 +134,7 @@ van en el idioma de la interfaz.
 
 Citadel → Buscar actualizaciones le pregunta a GitHub por la última versión, y lo mismo hace un chequeo
 diario. Si hay una más nueva, una sola pregunta: Actualizar ahora, Ver novedades o Más tarde. Actualizar
-ahora descarga el paquete, lo compara con el `SHA256SUMS.txt` de la versión (si no coincide se borra sin
+ahora descarga el paquete, lo compara con el `SHA256SUMS.txt` de la versión y con la firma del autor (el `.pkg.sig` del paquete, o `release.sig` en una versión anterior) (si no coincide se borra sin
 abrirlo), comprueba que la app que trae tenga el mismo identificador, la versión anunciada y la misma
 firma, espera o detiene la respuesta en curso según elijas, y se cierra; la app nueva ocupa el lugar de
 la vieja y se abre con el texto que estabas escribiendo y la conversación abierta. Una copia que no es
