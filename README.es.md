@@ -1,6 +1,6 @@
 # Citadel
 
-Gabriel Castiglia · 27 de noviembre de 2026 · versión 1.4.0 · licencia GPL-2.0
+Gabriel Castiglia · 5 de diciembre de 2026 · versión 1.4.1 · licencia GPL-2.0
 
 [English](README.md) · Español · [日本語](README.ja.md)
 
@@ -12,9 +12,9 @@ Citadel es una app de chat para macOS que conversa con modelos de lenguaje que c
 mediante [Ollama](https://ollama.com). Nada de lo que escribes sale de la computadora: la app solo se
 conecta con Ollama en `127.0.0.1:11434`, salvo que elijas usar el Ollama de otra computadora tuya por
 SSH (ver [Ollama en otra computadora](#ollama-en-otra-computadora)). Está escrita en Swift y SwiftUI, se compila solo con las
-Command Line Tools de Apple (sin Xcode) y su interfaz está en inglés, español y japonés. La versión para
-Windows, con las mismas funciones, tiene su propio repositorio:
-<https://github.com/Gabriel-Castiglia/citadel-windows>.
+Command Line Tools de Apple (sin Xcode) y su interfaz está en inglés, español y japonés. Las versiones para
+Windows y para Linux, con las mismas funciones, tienen sus propios repositorios:
+<https://github.com/Gabriel-Castiglia/citadel-windows> y <https://github.com/Gabriel-Castiglia/citadel-linux>.
 
 Citadel es una ventana de chat, no un agente. El modelo no puede abrir archivos, ejecutar comandos ni
 navegar por la web. Recibe lo que escribes, los archivos de texto que adjuntas, unas reglas que van con
@@ -65,7 +65,7 @@ cada paquete descargado; la app instalada abre sin avisos. El archivo `SHA256SUM
 permite comprobar antes la descarga:
 
 ```
-shasum -a 256 Citadel-1.4.0.pkg
+shasum -a 256 Citadel-1.4.1.pkg
 ```
 
 ### Desde el código
@@ -110,7 +110,7 @@ Escribe en el cuadro de abajo y pulsa Enter para enviar. Shift+Enter (u Option+E
 nueva. La respuesta aparece a medida que se escribe, con formato Markdown: títulos, listas, tablas,
 citas, negrita, código en línea y bloques de código en un recuadro de letra monoespaciada con su propio
 botón Copiar. Debajo de cada respuesta están el botón Copiar de la respuesta entera, el modelo, su
-velocidad en tokens por segundo y los segundos que tardó.
+velocidad en tokens por segundo, los segundos que tardó y, si Razonar estaba activado, «razonado».
 
 ### Conversaciones
 
@@ -231,7 +231,7 @@ Citadel → Ajustes… (⌘,) tiene cuatro pestañas.
 
 | Pestaña | Qué contiene |
 |---|---|
-| Memorias | La carpeta de memorias (Elegir…, o Por defecto para volver a `~/Library/Application Support/Citadel/memories`), la lista de memorias con su línea del índice, Abrir carpeta, Mostrar en Finder para cada memoria, y Eliminar, que pide confirmación y borra el archivo y su línea del índice. |
+| Memorias | La carpeta de memorias (Elegir…, o Por defecto para volver a `~/Library/Application Support/Citadel/memories`), la lista de memorias con su línea del índice, Actualizar (vuelve a leer la carpeta), Abrir carpeta, Mostrar en Finder para cada memoria, y Eliminar, que pide confirmación y borra el archivo y su línea del índice. |
 | Reglas | Las reglas que van al principio de cada pedido, editables. Guardar (⌘S) las escribe; Descartar cambios deshace lo editado; Restaurar las originales vuelve a las reglas de fábrica. Cambiar el idioma con Ajustes abierto no pierde lo editado sin guardar. |
 | Ollama | Dónde corre Ollama: en esta Mac, o en otra computadora por SSH (ver [Ollama en otra computadora](#ollama-en-otra-computadora)). Aplicar y probar se conecta enseguida y lista los modelos que encuentra. |
 | Apariencia | El aspecto de la ventana y los doce colores (ver [Tema y color](#tema-y-color)). |

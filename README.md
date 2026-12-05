@@ -1,6 +1,6 @@
 # Citadel
 
-Gabriel Castiglia · November 27, 2026 · version 1.4.0 · GPL-2.0 license
+Gabriel Castiglia · December 5, 2026 · version 1.4.1 · GPL-2.0 license
 
 English · [Español](README.es.md) · [日本語](README.ja.md)
 
@@ -12,8 +12,9 @@ Citadel is a chat app for macOS that talks to language models running on the sam
 [Ollama](https://ollama.com). Nothing you write leaves the computer: the app only connects to Ollama
 at `127.0.0.1:11434`, unless you choose to reach Ollama on another computer of yours through SSH (see
 [Ollama on another computer](#ollama-on-another-computer)). It is written in Swift and SwiftUI, builds with the Apple Command Line Tools
-alone (no Xcode), and its interface is in English, Spanish and Japanese. A Windows version with the same
-features lives in its own repository, <https://github.com/Gabriel-Castiglia/citadel-windows>.
+alone (no Xcode), and its interface is in English, Spanish and Japanese. A Windows version and a Linux
+version with the same features live in their own repositories,
+<https://github.com/Gabriel-Castiglia/citadel-windows> and <https://github.com/Gabriel-Castiglia/citadel-linux>.
 
 Citadel is a chat window, not an agent. The model cannot open files, run commands or browse the web.
 What it gets is what you type, the text files you attach, a set of rules sent with every request and,
@@ -63,7 +64,7 @@ package; the installed app opens normally. The `SHA256SUMS.txt` file of each rel
 the download first:
 
 ```
-shasum -a 256 Citadel-1.4.0.pkg
+shasum -a 256 Citadel-1.4.1.pkg
 ```
 
 ### From source
@@ -106,7 +107,8 @@ clears the record macOS keeps of the installation.
 Type in the box at the bottom and press Enter to send. Shift+Enter (or Option+Enter) starts a new line.
 The answer appears as it is written, rendered as Markdown: headings, lists, tables, quotes, bold, inline
 code, and code blocks in a monospaced box with their own Copy button. Under each answer are a Copy
-button for the whole answer, the model, its speed in tokens per second and the seconds it took.
+button for the whole answer, the model, its speed in tokens per second, the seconds it took
+and, if Reason was on, "reasoned".
 
 ### Conversations
 
@@ -221,7 +223,7 @@ Citadel → Settings… (⌘,) has four tabs.
 
 | Tab | What it holds |
 |---|---|
-| Memories | The memory folder (Choose…, or Default to go back to `~/Library/Application Support/Citadel/memories`), the list of memories with their index lines, Open folder, Show in Finder for each memory, and Delete, which asks first and removes the file and its index line. |
+| Memories | The memory folder (Choose…, or Default to go back to `~/Library/Application Support/Citadel/memories`), the list of memories with their index lines, Refresh (reads the folder again), Open folder, Show in Finder for each memory, and Delete, which asks first and removes the file and its index line. |
 | Rules | The rules sent at the start of every request, editable. Save (⌘S) writes them; Revert discards the changes; Restore defaults puts back the original rules. Changing the language with Settings open keeps what is being edited. |
 | Ollama | Where Ollama runs: on this Mac, or on another computer through SSH (see [Ollama on another computer](#ollama-on-another-computer)). Apply and test connects at once and lists the models found. |
 | Appearance | The look of the window and the twelve colours (see [Theme and colour](#theme-and-colour)). |

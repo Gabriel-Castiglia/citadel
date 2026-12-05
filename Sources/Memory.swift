@@ -192,11 +192,13 @@ enum MemoryStore {
         if FileManager.default.fileExists(atPath: url.path) {
             try FileManager.default.removeItem(at: url)
         }
-        var lines = indexText().components(separatedBy: "\n")
+        // the index as saving a memory writes it: LF line ends and one at the end of the last line (it was left without)
+        var lines = indexText().replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        if lines.last == "" { lines.removeLast() }
         let before = lines.count
         lines.removeAll { parseIndexLine($0)?.0 == file }
         if lines.count != before {
-            try Data(lines.joined(separator: "\n").utf8).write(to: indexURL, options: .atomic)
+            try Data((lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n").utf8).write(to: indexURL, options: .atomic)
         }
     }
 

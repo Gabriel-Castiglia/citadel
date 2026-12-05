@@ -152,7 +152,7 @@ struct ThemeSettings: View {
                 }
             }
             Text(tr("El color se usa en los botones, la selección y el ícono del Dock. El ícono del Finder sigue verde: cambiarlo rompería la firma de la app.",
-                    "The colour is used for the buttons, the selection and the icon in the Dock. The icon in the Finder stays green: changing it would break the app's signature.", "この色はボタン、選択範囲、Dock のアイコンに使われます。Finder のアイコンは緑のままです。変えるとアプリの署名が壊れるためです。"))
+                    "The colour is used for the buttons, the selection and the icon in the Dock. The icon in the Finder stays green: changing it would break the app's signature.", "この色はボタン、選択範囲、Dock のアイコンに使われます。Finder のアイコンはグリーンのままです。変えるとアプリの署名が壊れるためです。"))
                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Spacer()
         }

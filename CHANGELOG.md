@@ -2,6 +2,21 @@
 
 All notable changes to Citadel. Versions follow [semantic versioning](https://semver.org): major.minor.patch.
 
+## 1.4.1 - 2026-12-05
+
+What Citadel 1.4.1 and 1.4.2 for Windows brought, where it applies on the Mac.
+
+### Changed
+
+- The Japanese note under the colours names the green as the colour list does (グリーン).
+- The documentation mentions the Linux version, the Refresh button of Memories and the "reasoned" mark under an
+  answer; the manuals were made again.
+
+### Fixed
+
+- Deleting a memory in Settings left the memory index without the line end of its last line, and with the Windows
+  line ends of a hand-edited index; it is now written as saving a memory writes it.
+
 ## 1.4.0 - 2026-11-27
 
 What Citadel 1.4.0 for Windows brought, where it applies on the Mac.

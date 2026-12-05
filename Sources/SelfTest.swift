@@ -193,6 +193,17 @@ enum SelfTest {
 
         m.reason = savedReason
 
+        // Deleting a memory leaves the index as saving one writes it, even when it was edited by hand with CRLF line ends.
+        let savedIndex = try? Data(contentsOf: MemoryStore.indexURL)
+        let fm = FileManager.default
+        try? Data("`a.md` — first\r\n`b.md` — second\r\n`c.md` — third".utf8).write(to: MemoryStore.indexURL)
+        let bFile = MemoryStore.folder.appendingPathComponent("b.md")
+        try? Data("b".utf8).write(to: bFile)
+        try? MemoryStore.delete("b.md")
+        check(MemoryStore.indexText() == "`a.md` — first\n`c.md` — third\n" && !fm.fileExists(atPath: bFile.path),
+              "memories: deleting one keeps the index tidy (LF line ends, a final one)")
+        if let savedIndex { try? savedIndex.write(to: MemoryStore.indexURL) } else { try? fm.removeItem(at: MemoryStore.indexURL) }
+
         // Theme: the twelve icons are in the app, and the appearance follows the choice.
         let theme = ThemePrefs.shared
         check(Accent.all.allSatisfy { $0.icon != nil } && Accent.all.count == 12, "twelve theme colours, each with its icon")
